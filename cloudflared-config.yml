@@ -1,0 +1,27 @@
+# Cloudflare Tunnel Configuration for Macro Mechanics App
+# This points to your Docker containers running on localhost
+# 
+# To use this config, run:
+# .\cloudflared.exe tunnel --config cloudflared-config.yml run <your-tunnel-name>
+
+tunnel: <your-tunnel-id>
+credentials-file: C:\Users\<username>\.cloudflared\<tunnel-id>.json
+
+ingress:
+  # Frontend - Main application (www.asanee.ai)
+  # Points to Docker frontend container on port 3000
+  - hostname: www.asanee.ai
+    service: http://localhost:3000
+  
+  # Frontend - Alternative domain (asanee.ai)
+  - hostname: asanee.ai
+    service: http://localhost:3000
+  
+  # Natty - Subdomain for Natty application (natty.asanee.ai)
+  # Points to Natty Docker container on port 8050
+  - hostname: natty.asanee.ai
+    service: http://localhost:8050
+  
+  # Catch-all rule (must be last)
+  - service: http_status:404
+

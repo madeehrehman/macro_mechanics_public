@@ -1,0 +1,10 @@
+# Docker Compose Override Example
+# Use this if you want to override DATABASE_MARKETDATA_URL explicitly
+# Copy to docker-compose.override.yml (this file is automatically loaded)
+
+services:
+  backend:
+    environment:
+      # Replace localhost with host.docker.internal to access Windows host database
+      - DATABASE_MARKETDATA_URL=postgresql://postgres:changeme@host.docker.internal:5432/dabuntu
+

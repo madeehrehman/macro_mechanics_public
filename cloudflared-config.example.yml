@@ -1,0 +1,24 @@
+# Cloudflare Tunnel Configuration Example
+# Save this as config.yml in your Cloudflare Tunnel directory
+# Typically: C:\Users\<username>\.cloudflared\config.yml
+
+tunnel: <your-tunnel-id>
+credentials-file: C:\Users\<username>\.cloudflared\<tunnel-id>.json
+
+ingress:
+  # Frontend - Main application (www.asanee.ai)
+  - hostname: www.asanee.ai
+    service: http://localhost:3000
+  
+  # Frontend - Alternative domain (asanee.ai)
+  - hostname: asanee.ai
+    service: http://localhost:3000
+  
+  # Optional: Separate API subdomain
+  # Uncomment if you want API on separate subdomain
+  # - hostname: api.asanee.ai
+  #   service: http://localhost:8000
+  
+  # Catch-all rule (must be last)
+  - service: http_status:404
+

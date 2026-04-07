@@ -1,0 +1,87 @@
+services:
+  backend:
+    build:
+      context: .
+      dockerfile: Dockerfile.backend
+    container_name: macro-mechanics-api
+    restart: unless-stopped
+    ports:
+      - "8000:8000"
+    # Load .env from project root into the container so OPENAI_API_KEY is exactly from the file
+    # (avoids shell/env substitution giving a different key on the host)
+    env_file:
+      - .env
+    environment:
+      # Database Configuration (uses your existing .env variable names)
+      - DATABASE_URL=${DATABASE_URL}
+      - DATABASE_SCHEMA=${DATABASE_SCHEMA:-capital_mechanics}
+      # Code expects DATABASE_MARKETDATA_URL
+      # Entrypoint script will auto-derive from DATABASE_URL if not set
+      - DATABASE_MARKETDATA_URL=${DATABASE_URL}
+      - DATABASE_MARKETDATA_SCHEMA=${DATABASE_SCHEMA:-capital_mechanics}
+      # Connection pool settings for 8 workers (20 base + 50 overflow = 70 max connections)
+      - DATABASE_BACKTEST_POOL_SIZE=${DATABASE_BACKTEST_POOL_SIZE:-20}
+      - DATABASE_BACKTEST_MAX_OVERFLOW=${DATABASE_BACKTEST_MAX_OVERFLOW:-50}
+      
+      # JWT Authentication (REQUIRED - add to .env if missing)
+      - JWT_SECRET_KEY=${JWT_SECRET_KEY}
+      - JWT_ACCESS_TOKEN_EXPIRE_MINUTES=${JWT_ACCESS_TOKEN_EXPIRE_MINUTES:-30}
+      - JWT_REFRESH_TOKEN_EXPIRE_DAYS=${JWT_REFRESH_TOKEN_EXPIRE_DAYS:-30}
+      
+      # CORS Configuration (add to .env for production)
+      - ALLOWED_ORIGINS=${ALLOWED_ORIGINS:-https://www.asanee.ai,https://asanee.ai}
+      
+      # Email Configuration (uses your existing .env variables)
+      - EMAIL_SMTP_HOST=${EMAIL_SMTP_HOST}
+      - EMAIL_SMTP_PORT=${EMAIL_SMTP_PORT:-587}
+      - EMAIL_SMTP_USE_TLS=${EMAIL_SMTP_USE_TLS}
+      - EMAIL_SMTP_USE_SSL=${EMAIL_SMTP_USE_SSL:-false}
+      - EMAIL_SMTP_USERNAME=${EMAIL_SMTP_USERNAME}
+      - EMAIL_SMTP_PASSWORD=${EMAIL_SMTP_PASSWORD}
+      - EMAIL_FROM_EMAIL=${EMAIL_FROM_EMAIL}
+      - EMAIL_FROM_NAME=${EMAIL_FROM_NAME}
+      - EMAIL_FRONTEND_URL=${EMAIL_FRONTEND_URL:-https://www.asanee.ai}
+      
+      # Optional: Data Refresh on Startup (uses your existing variable)
+      - REFRESH_DATA_ON_STARTUP=${REFRESH_DATA_ON_STARTUP:-false}
+      
+      # Optional: FRED API Key (uses your existing variable)
+      - FRED_API_KEY=${FRED_API_KEY:-}
+      
+      # OpenAI key comes from env_file: .env above (OPENAI_API_KEY in that file).
+      # Not substituted here so the container always gets the exact .env value, not the host shell.
+
+      # Optional: Logging
+      - LOG_LEVEL=${LOG_LEVEL:-INFO}
+    volumes:
+      # Optional: Mount logs directory for persistence
+      - ./logs:/app/logs
+    extra_hosts:
+      # Add host.docker.internal for Windows/Mac Docker Desktop to access host services
+      - "host.docker.internal:host-gateway"
+    networks:
+      - macro-mechanics-network
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health').read()"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+
+  frontend:
+    build:
+      context: .
+      dockerfile: Dockerfile.frontend
+    container_name: macro-mechanics-frontend
+    restart: unless-stopped
+    ports:
+      - "3000:80"
+    depends_on:
+      - backend
+    networks:
+      - macro-mechanics-network
+
+networks:
+  macro-mechanics-network:
+    driver: bridge
+

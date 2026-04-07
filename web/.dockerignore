@@ -1,0 +1,9 @@
+node_modules/
+dist/
+.vite/
+*.log
+.env*
+npm-debug.log*
+yarn-debug.log*
+.cache/
+

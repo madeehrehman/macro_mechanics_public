@@ -1,0 +1,53 @@
+# Production API Requirements (NO ML/RL dependencies)
+# The API only reads precomputed data from the database
+# ML/RL training code is for local development only
+
+# Core dependencies
+nest-asyncio>=1.5.0
+pandas>=2.1.0
+numpy>=1.24.0
+scipy>=1.10.0
+pydantic>=2.0.0
+pydantic-settings>=2.0.0
+python-dotenv>=1.0.0
+PyYAML>=6.0.1
+requests>=2.31.0
+httpx>=0.25.0
+openpyxl>=3.1.0
+xlrd>=2.0.1
+beautifulsoup4>=4.12.0
+yfinance>=0.2.36
+
+# Database
+SQLAlchemy>=2.0.0
+psycopg2-binary>=2.9.0
+
+# API/Web
+fastapi>=0.104.0
+uvicorn[standard]>=0.24.0
+
+# Authentication
+bcrypt>=4.0.0
+PyJWT>=2.8.0
+python-multipart>=0.0.6
+email-validator>=2.0.0
+
+# Email
+aiosmtplib>=3.0.0
+jinja2>=3.1.0
+
+# Logging
+loguru>=0.7.2
+
+# Retry logic
+tenacity>=8.2.3
+
+# LLM / Chart Agent (OpenAI API for chat + embeddings)
+openai>=1.0.0
+
+# Background task scheduling (for data refresh scheduler)
+apscheduler>=3.10.0
+
+# NOTE: ML/RL dependencies (torch, stable-baselines3, gymnasium, mlflow) 
+# are NOT included here - they're only needed for local training scripts
+# The API reads precomputed regime data from the database
